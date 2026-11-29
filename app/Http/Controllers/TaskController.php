@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreTaskRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Task;
 
@@ -11,10 +12,15 @@ class TaskController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $tasks = Task::latest()->get();
-        return view("tasks.index", compact('tasks'));
+        if ($request->user()->isAdmin()) {
+            $tasks = Task::latest()->get();
+        } else {
+            $tasks = $request->user()->tasks()->latest()->get();
+        }
+
+        return view('tasks.index', compact('tasks'));
     }
 
     /**
@@ -22,21 +28,22 @@ class TaskController extends Controller
      */
     public function create()
     {
-        return view("tasks.create");
+        return view('tasks.create');
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreTaskRequest $request)
+    public function store(Request $request)
     {
-        $validated = $request->validated();
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
 
-        Task::create($validated);
+        $request->user()->tasks()->create($validated);
 
-        return redirect()
-            ->route('tasks.index')
-            ->with('success', 'Task created successfully');
+        return redirect()->route('tasks.index');
     }
 
     /**
@@ -44,7 +51,9 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        return view('tasks.show', compact("task"));
+        Gate::authorize('manage-task', $task);
+
+        return view('tasks.show', compact('task'));
     }
 
     /**
@@ -52,6 +61,8 @@ class TaskController extends Controller
      */
     public function edit(Task $task)
     {
+        Gate::authorize('manage-task', $task);
+
         return view('tasks.edit', compact('task'));
     }
 
@@ -60,6 +71,8 @@ class TaskController extends Controller
      */
     public function update(UpdateTaskRequest $request, Task $task)
     {
+        Gate::authorize('manage-task', $task);
+
         $validated = $request->validated();
 
         $task->update($validated);
@@ -74,10 +87,12 @@ class TaskController extends Controller
      */
     public function destroy(Task $task)
     {
+        Gate::authorize('manage-task', $task);
+
         $task->delete();
 
         return redirect()
             ->route('tasks.index')
-            ->with("success", "Task deleted successfully.");
+            ->with('success', 'Task deleted successfully.');
     }
 }
