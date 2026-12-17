@@ -4,99 +4,36 @@
         title="All Tasks"
         description="Manage and track your tasks">
         <a href="{{ route('tasks.create') }}"
-            class="btn btn-primary">
+            class="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
             + Create Task
         </a>
     </x-page-header>
 
     @if(session('success'))
-    <x-alert>
-        {{ session('success') }}
-    </x-alert>
+        <x-alert>
+            {{ session('success') }}
+        </x-alert>
     @endif
 
-    <div class="card">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 
-        <div class="table-wrapper">
+        @forelse($tasks as $task)
 
-            <table>
+            <x-task-card :task="$task" />
 
-                <thead>
-                    <tr>
-                        <th>Task</th>
-                        <th>Status</th>
-                        <th>Due Date</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
+        @empty
 
-                <tbody>
+            <div class="col-span-full rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+                <h3 class="text-lg font-semibold text-gray-800">
+                    No tasks found
+                </h3>
 
-                    @forelse($tasks as $task)
+                <p class="mt-2 text-gray-500">
+                    Create your first task to get started.
+                </p>
+            </div>
 
-                    <tr>
-                        <td>
-                            <strong>{{ $task->title }}</strong>
-                        </td>
-
-                        <td>
-                            <span class="badge badge-{{ $task->status }}">
-                                {{ ucfirst(str_replace('_', ' ', $task->status)) }}
-                            </span>
-                        </td>
-
-                        <td>
-                            {{ $task->due_date?->format('M d, Y') ?? 'Not set' }}
-                        </td>
-
-                        <td>
-                            <div class="actions">
-
-                                <a href="{{ route('tasks.show', $task) }}"
-                                    class="btn btn-outline">
-                                    View
-                                </a>
-
-                                <a href="{{ route('tasks.edit', $task) }}"
-                                    class="btn btn-secondary">
-                                    Edit
-                                </a>
-
-                                <form action="{{ route('tasks.destroy', $task) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Delete this task?')">
-
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button class="btn btn-danger">
-                                        Delete
-                                    </button>
-
-                                </form>
-
-                            </div>
-                        </td>
-                    </tr>
-
-                    @empty
-
-                    <tr>
-                        <td colspan="4">
-                            <div class="empty-state">
-                                <h3>No tasks found</h3>
-                                <p>Create your first task to get started.</p>
-                            </div>
-                        </td>
-                    </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
+        @endforelse
 
     </div>
 

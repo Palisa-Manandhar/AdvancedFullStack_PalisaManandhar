@@ -1,13 +1,14 @@
 @props([
-'label',
-'name',
-'type' => 'text',
-'value' => ''
+    'label',
+    'name',
+    'type' => 'text',
+    'value' => ''
 ])
 
-<div class="form-group">
+<div class="mb-5">
 
-    <label for="{{ $name }}" class="form-label">
+    <label for="{{ $name }}"
+        class="mb-2 block text-sm font-medium text-gray-700">
         {{ $label }}
     </label>
 
@@ -16,10 +17,14 @@
         name="{{ $name }}"
         id="{{ $name }}"
         value="{{ old($name, $value) }}"
-        {{ $attributes->class(['form-control']) }}>
+        {{ $attributes->class([
+            'w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200'
+        ]) }}>
 
     @error($name)
-    <div class="error">{{ $message }}</div>
+        <p class="mt-1 text-sm text-red-600">
+            {{ $message }}
+        </p>
     @enderror
 
 </div>

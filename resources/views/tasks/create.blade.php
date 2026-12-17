@@ -4,7 +4,7 @@
         title="Create Task"
         description="Add a new task to your task manager" />
 
-    <div class="card">
+    <div class="max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
 
         <form action="{{ route('tasks.store') }}" method="POST">
 
@@ -14,24 +14,30 @@
                 label="Task Title"
                 name="title" />
 
-            <div class="form-group">
+            <div class="mb-5">
 
-                <label class="form-label">Description</label>
+                <label class="mb-2 block text-sm font-medium text-gray-700">
+                    Description
+                </label>
 
                 <textarea name="description"
-                    class="form-control">{{ old('description') }}</textarea>
+                    rows="4"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">{{ old('description') }}</textarea>
 
                 @error('description')
-                <div class="error">{{ $message }}</div>
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
 
             </div>
 
-            <div class="form-group">
+            <div class="mb-5">
 
-                <label class="form-label">Status</label>
+                <label class="mb-2 block text-sm font-medium text-gray-700">
+                    Status
+                </label>
 
-                <select name="status" class="form-control">
+                <select name="status"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
 
                     <option value="pending">Pending</option>
                     <option value="in_progress">In Progress</option>
@@ -40,7 +46,7 @@
                 </select>
 
                 @error('status')
-                <div class="error">{{ $message }}</div>
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
 
             </div>
@@ -50,14 +56,18 @@
                 name="due_date"
                 type="date" />
 
-            <x-button type="submit">
-                Save Task
-            </x-button>
+            <div class="mt-6 flex flex-wrap gap-3">
 
-            <a href="{{ route('tasks.index') }}"
-                class="btn btn-secondary">
-                Cancel
-            </a>
+                <x-button type="submit">
+                    Save Task
+                </x-button>
+
+                <a href="{{ route('tasks.index') }}"
+                    class="rounded-md bg-gray-200 px-4 py-2 text-gray-800 hover:bg-gray-300">
+                    Cancel
+                </a>
+
+            </div>
 
         </form>
 
